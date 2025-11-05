@@ -57,9 +57,7 @@ public class School {
 		// TODO Auto-generated constructor stub
 	}
 
-	public School(Integer id, String name) {
-		super();
-		Id = id;
+	public School(String name) {
 		this.name = name;
 	}
 	

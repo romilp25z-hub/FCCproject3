@@ -13,33 +13,47 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 
 import com.encora.web.model.School;
 import com.encora.web.model.Student;
+import com.encora.web.model.StudentResponseDTO;
 import com.encora.web.model.Student_DTO;
 import com.encora.web.repository.StudentRepository;
 @org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/testing")
-public class RestController {
+public class StudentController {
 	
 	private final StudentRepository studentRepo;
-	public RestController(StudentRepository studentRepo) {
+	public StudentController(StudentRepository studentRepo) {
 		// TODO Auto-generated constructor stub
 		this.studentRepo=studentRepo;
 	}
 	
-	//	initally  ,  
+	//#78
+	//	initally  ,   get student from post req , and set in db using repo...
+	
 //	@PostMapping("/student")
 //	public Student handelPost( @RequestBody Student student) {
 //		return studentRepo.save(student);
 //	}
+	//#78
 	// now i will be using to set data and get data useing DTO ,,
-	@PostMapping("/student")
-	public Student handelPost( @RequestBody Student_DTO studentDto) {
-		// but in repo we need to pass student object not dto 
-		// make dto to student   see method below
-		
-		var student=toStudent(studentDto);
-		return studentRepo.save(student);
-	}
+	// so here is the code
+//	@PostMapping("/student")
+//	public Student handelPost( @RequestBody Student_DTO studentDto) {
+//		// but in repo we need to pass student object not dto 
+//		// make dto to student   see method below to this method ..// it will create student object by adding value from dto to student object  and return obj 
+//		var student=toStudent(studentDto);
+//		return studentRepo.save(student);
+//	}
 	
+	
+	//#79
+	@PostMapping("/student")
+	public StudentResponseDTO handelPost( @RequestBody Student_DTO studentDto) {
+		// but in repo we need to pass student object not dto 
+		// make dto to student   see method below to this method ..// it will create student object by adding value from dto to student object  and return obj 
+		var student=toStudent(studentDto);
+		var savedStudent=studentRepo.save(student);
+		return toStudentResponseDTO(savedStudent);
+	}
 	private Student toStudent(Student_DTO Dto) {
 		var std=new Student();
 		std.setFirstName(Dto.firstName());
@@ -54,6 +68,16 @@ public class RestController {
 		return std;
 		
 	}
+//	#79
+	private StudentResponseDTO toStudentResponseDTO(Student student) {
+		// here bcz we are using record and which is method with parameter we can pass paremeter and get the object ..
+		return new StudentResponseDTO(student.getFirstName(), student.getLastName(), student.getEmail());
+		
+	}
+	
+	
+	
+	
 	
 	@GetMapping("/students")
 	public List<Student> findAllStudent(){
